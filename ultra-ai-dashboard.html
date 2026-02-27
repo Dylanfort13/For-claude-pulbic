@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultra_AI Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090b;--s:#111113;--s2:#18181b;--b:#27272a;--b2:#3f3f46;--t:#fafafa;--t2:#a1a1aa;--t3:#52525b;--t4:#3f3f46;--p0:#a78bfa;--p1:#f87171;--p2:#fbbf24;--p3:#34d399;--cyan:#22d3ee}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--t);font-family:'Outfit',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--b);border-radius:3px}
+
+.tabs{position:sticky;top:0;z-index:100;background:rgba(9,9,11,0.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--b);padding:12px 24px;display:flex;align-items:center;gap:6px}
+.logo{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--t3);letter-spacing:2px;text-transform:uppercase;margin-right:16px}
+.tab{padding:8px 20px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--t3);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s}
+.tab:hover{color:var(--t2);background:var(--s)}
+.tab.on{background:var(--t);color:var(--bg);font-weight:600;border-color:var(--t)}
+.sync-area{margin-left:auto;display:flex;align-items:center;gap:8px}
+.gear-btn{padding:6px 14px;border-radius:7px;border:1px solid var(--b);background:transparent;color:var(--t3);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.15s}
+.gear-btn:hover{border-color:var(--t3);color:var(--t2)}
+
+.view{display:none;padding:28px 32px;max-width:1200px;margin:0 auto}
+.view.on{display:block;animation:up 0.3s ease}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.hero{display:grid;grid-template-columns:1fr 240px;gap:20px;margin-bottom:24px}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.stats,.phases,.nav-grid{grid-template-columns:repeat(2,1fr)!important}.trk-head,.trk-row{grid-template-columns:50px 60px 1fr 80px!important}.pipe-row{flex-wrap:wrap}.pipe{min-width:55px;padding:10px 2px!important}}
+.today{background:linear-gradient(135deg,#0f172a,#1e1b4b 60%,#312e81);border:1px solid #3730a3;border-radius:16px;padding:28px 32px;position:relative;overflow:hidden}
+.today::after{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;background:radial-gradient(circle,rgba(99,102,241,0.12),transparent 70%);border-radius:50%}
+.today-sup{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#818cf8;margin-bottom:6px;position:relative}
+.today-step{font-family:'JetBrains Mono',monospace;font-size:42px;font-weight:800;color:#e0e7ff;line-height:1;margin-bottom:6px;position:relative}
+.today-focus{font-size:17px;font-weight:500;color:#c7d2fe;line-height:1.4;margin-bottom:14px;position:relative}
+.today-phase{display:inline-block;background:#4f46e520;border:1px solid #4f46e540;color:#a5b4fc;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:600;position:relative}
+
+.ring-card{background:var(--s);border:1px solid var(--b);border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-wrap{position:relative;width:140px;height:140px;margin-bottom:8px}
+.ring-wrap svg{width:140px;height:140px;transform:rotate(-90deg)}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-pct{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:800;color:var(--t);display:block}
+.ring-sub{font-size:11px;color:var(--t3)}
+.ring-detail{font-size:12px;color:var(--t2)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:16px 18px}
+.stat-v{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;line-height:1;margin-bottom:4px}
+.stat-l{font-size:11px;color:var(--t3);font-weight:500}
+
+.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.ph{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:18px;position:relative;overflow:hidden}
+.ph.now{border-color:#4f46e560}
+.ph-now{position:absolute;top:8px;right:8px;font-size:9px;font-weight:700;background:#4f46e530;color:#a5b4fc;padding:2px 8px;border-radius:4px}
+.ph-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.ph-title{font-size:14px;font-weight:600;color:var(--t);margin-bottom:8px}
+.ph-bar{height:4px;background:var(--b);border-radius:2px;overflow:hidden;margin-bottom:5px}
+.ph-fill{height:100%;border-radius:2px;transition:width 0.5s ease}
+.ph-count{font-size:11px;color:var(--t3)}
+
+.sec{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--t3)}
+.sec span{flex:1;height:1px;background:var(--b)}
+
+.nav-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:32px}
+.nav-card{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:18px;cursor:pointer;transition:all 0.2s}
+.nav-card:hover{border-color:var(--t4);transform:translateY(-2px)}
+.nav-icon{font-size:26px;display:block;margin-bottom:8px}
+.nav-name{font-size:13px;font-weight:600;color:var(--t);margin-bottom:2px}
+.nav-desc{font-size:11px;color:var(--t3);line-height:1.4}
+
+.pipe-row{display:flex;gap:3px;border-radius:10px;overflow:hidden}
+.pipe{flex:1;padding:12px 4px;text-align:center;cursor:pointer;transition:all 0.15s}
+.pipe:hover{filter:brightness(1.3)}
+.pipe-n{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;line-height:1;margin-bottom:2px}
+.pipe-l{font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:0.3px;opacity:0.85}
+.pipe-d{width:6px;height:6px;border-radius:50%;margin:5px auto 0}
+.pipe-hint{font-size:10px;color:var(--t4);margin-top:6px;text-align:center}
+
+.step-row{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;background:var(--s);border:1px solid var(--b);border-radius:10px;padding:10px 16px;margin-bottom:5px;transition:all 0.15s}
+.step-row:hover{border-color:var(--b2)}
+.step-row.active{border-color:#4f46e560;background:#1e1b4b15}
+.step-num{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--t3);text-align:center}
+
+.badge-wrap{position:relative;display:inline-block}
+.badge{display:inline-block;padding:3px 10px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:0.5px;border:none;font-family:inherit;transition:all 0.15s}
+.badge:hover{filter:brightness(1.2)}
+.dd{position:absolute;top:100%;right:0;margin-top:4px;z-index:999;background:#1c1c1e;border:1px solid var(--b);border-radius:8px;padding:4px;min-width:160px;box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+.dd-item{display:block;width:100%;text-align:left;padding:8px 12px;border:none;border-radius:6px;background:transparent;font-size:13px;cursor:pointer;font-family:inherit;transition:background 0.1s}
+.dd-item:hover{background:#27272a}
+
+.rp-phase{margin-bottom:32px;padding-left:28px;position:relative}
+.rp-phase::before{content:'';position:absolute;left:9px;top:28px;bottom:0;width:2px;background:var(--b)}
+.rp-phase:last-of-type::before{display:none}
+.rp-dot{width:20px;height:20px;border-radius:50%;position:absolute;left:-28px;top:2px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--bg)}
+.rp-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:3px 10px;border-radius:5px}
+.rp-title{font-size:18px;font-weight:700;color:var(--t)}
+.rp-why{font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:16px;max-width:700px}
+.rp-success{margin-top:14px;padding:12px 18px;background:#05966910;border:1px solid #05966930;border-radius:10px;font-size:13px;color:#34d399;line-height:1.5}
+
+.zo-mission{background:linear-gradient(135deg,#0f172a,#1e1b4b 50%,#312e81);border:1px solid #3730a3;border-radius:16px;padding:28px 32px;margin-bottom:28px}
+.zo-flow{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:16px 20px;margin-bottom:32px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zo-chip{background:var(--bg);border:1px solid var(--b);border-radius:6px;padding:6px 14px;font-size:13px;color:var(--t2);font-weight:500}
+.zo-arrow{color:var(--t4);font-size:16px}
+.zo-note{font-size:12px;color:var(--t3);margin-top:8px;width:100%}
+.remember{background:#17B26A10;border:1px solid #17B26A25;border-radius:12px;padding:20px 24px;margin-top:16px}
+
+.trk-head{display:grid;grid-template-columns:60px 80px 1fr 100px;background:var(--s);border-bottom:1px solid var(--b);padding:10px 16px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t3)}
+.trk-row{display:grid;grid-template-columns:60px 80px 1fr 100px;align-items:center;padding:10px 16px;border-bottom:1px solid #ffffff08;transition:background 0.1s}
+.trk-row:hover{background:#ffffff04}
+.trk-row.cur{background:#1e1b4b10}
+
+/* SETTINGS OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;align-items:center;justify-content:center}
+.overlay.on{display:flex}
+.modal{background:var(--s);border:1px solid var(--b);border-radius:16px;padding:28px;width:400px;max-width:90vw;max-height:85vh;overflow-y:auto}
+.modal h2{font-size:18px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.modal h2 button{background:none;border:none;color:var(--t3);font-size:22px;cursor:pointer;padding:0;line-height:1}
+.modal-section{margin-bottom:20px}
+.modal-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t3);margin-bottom:8px}
+.modal-note{font-size:11px;color:var(--t4);line-height:1.5;margin-top:6px}
+.mbtn{padding:10px 20px;border-radius:8px;border:none;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;width:100%;margin-bottom:8px}
+.mbtn:hover{filter:brightness(1.1)}
+.mbtn.sec{background:var(--s2);color:var(--t2);border:1px solid var(--b)}
+.mbtn.danger{background:#7f1d1d;color:#fca5a5}
+.mbtn.primary{background:var(--cyan);color:var(--bg)}
+.modal-input{width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--b);background:var(--bg);color:var(--t);font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:8px}
+.modal-input:focus{outline:none;border-color:var(--cyan)}
+.copy-area{width:100%;padding:10px;border-radius:8px;border:1px solid var(--b);background:var(--bg);color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:10px;word-break:break-all;line-height:1.5;margin-bottom:4px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <div class="logo">ULTRA_AI</div>
+  <button class="tab on" data-view="dashboard" onclick="go('dashboard')">Dashboard</button>
+  <button class="tab" data-view="zoom" onclick="go('zoom')">🔭 Zoom Out</button>
+  <button class="tab" data-view="tracker" onclick="go('tracker')">🧠 Tracker</button>
+  <div class="sync-area">
+    <span style="font-size:10px;color:var(--t4)" id="saveStatus">✓ Saved locally</span>
+    <button class="gear-btn" onclick="openSettings()">⚙️</button>
+  </div>
+</div>
+
+<div id="dashboard" class="view on"></div>
+<div id="zoom" class="view"></div>
+<div id="tracker" class="view"></div>
+
+<!-- SETTINGS MODAL -->
+<div class="overlay" id="settingsOverlay" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h2>⚙️ Settings <button onclick="closeSettings()">✕</button></h2>
+    <div class="modal-section">
+      <div class="modal-label">📋 Migrate to Another Device</div>
+      <div class="modal-note" style="margin-bottom:8px">Copy this code → paste on new device via Import</div>
+      <div class="copy-area" id="exportCode" onclick="copyExport()" title="Click to copy">Loading...</div>
+      <div class="modal-note" id="copyMsg"></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-label">📥 Import Data</div>
+      <textarea class="modal-input" id="importArea" rows="3" placeholder="Paste exported code here..."></textarea>
+      <button class="mbtn primary" onclick="importData()">Import & Replace</button>
+    </div>
+    <div class="modal-section">
+      <div class="modal-label">💾 File Backup</div>
+      <button class="mbtn sec" onclick="exportFile()">Download JSON Backup</button>
+      <button class="mbtn sec" onclick="document.getElementById('fileInput').click()">Upload JSON Backup</button>
+      <input type="file" id="fileInput" accept=".json" style="display:none" onchange="importFile(event)">
+    </div>
+    <div class="modal-section">
+      <div class="modal-label">⚠️ Danger Zone</div>
+      <button class="mbtn danger" onclick="resetAll()">Reset All Progress</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const STEPS=[
+{s:1,f:"Read Ultralearning Plan + watch 2-3 overview videos",p:0},
+{s:2,f:"Pick your AI website builder (test CodeDesign.ai + ZipWP)",p:0},
+{s:3,f:"Set up n8n Cloud free trial + explore interface",p:0},
+{s:4,f:"Build test website #1 — fake roofing company",p:1},
+{s:5,f:"Build test website #2 — fake manufacturing company",p:1},
+{s:6,f:"Practice prompting for website copy (save 3 best templates)",p:1},
+{s:7,f:"📋 Weekly Review #1",p:1},
+{s:8,f:"Build test website #3 — speed run (goal: <90 min)",p:1},
+{s:9,f:"Document your website-building SOP in Notion",p:1},
+{s:10,f:"Build first REAL client website with AI",p:1},
+{s:11,f:"Fix friction points from Step 10 + update SOP",p:1},
+{s:12,f:"n8n basics Part 1 — nodes, triggers, first workflow",p:1},
+{s:13,f:"n8n basics Part 2 — HTTP requests, webhooks, IF conditions",p:1},
+{s:14,f:"📋 Weekly Review #2",p:1},
+{s:15,f:"Build a useful n8n workflow for YOUR business",p:1},
+{s:16,f:"Build another real client website with AI",p:1},
+{s:17,f:"AI-generate a demo for a real prospect (<45 min)",p:1},
+{s:18,f:"⭐ Phase 1 Checkpoint — measure progress",p:1},
+{s:19,f:"Map current lead gen process + identify automatable steps",p:2},
+{s:20,f:"Explore Apollo.io — search 50 leads, compare to PhantomBuster",p:2},
+{s:21,f:"📋 Weekly Review #3",p:2},
+{s:22,f:"Connect Apollo → n8n → Google Sheets pipeline",p:2},
+{s:23,f:"Add AI enrichment to lead pipeline (score + personalize)",p:2},
+{s:24,f:"Learn cold email deliverability (SPF, DKIM, warming)",p:2},
+{s:25,f:"Set up Instantly.ai + start domain warming",p:2},
+{s:26,f:"Write 3-5 AI cold email templates with Claude",p:2},
+{s:27,f:"Build n8n → Instantly.ai connection",p:2},
+{s:28,f:"📋 Weekly Review #4",p:2},
+{s:29,f:"Build full lead pipeline workflow (Part 1)",p:2},
+{s:30,f:"Build full lead pipeline workflow (Part 2) + test with 20 leads",p:2},
+{s:31,f:"🚀 Launch first automated outreach campaign",p:2},
+{s:32,f:"Build 3-email follow-up sequence",p:2},
+{s:33,f:"Connect email replies → notification pipeline",p:2},
+{s:34,f:"Optimize campaign based on early results",p:2},
+{s:35,f:"📋 Weekly Review #5",p:2},
+{s:36,f:"🎙️ Research AI voice platforms (Synthflow, Bland.ai, Retell) + pick one",p:2},
+{s:37,f:"🎙️ Build first AI cold call agent + test on yourself",p:2},
+{s:38,f:"🎙️ Build AI follow-up call agent + connect to n8n trigger",p:2},
+{s:39,f:"Scale outreach: test AI voice on 5-10 real leads",p:2},
+{s:40,f:"⭐ Phase 2 Checkpoint — measure outreach metrics",p:2},
+{s:41,f:"Map Autonomous Agency Blueprint — mark every step 🟢🟡🔴",p:3},
+{s:42,f:"📋 Weekly Review #6",p:3},
+{s:43,f:"🎙️ Add objection handling to cold call agent",p:3},
+{s:44,f:"🎙️ Personalize follow-up agent with lead data from Sheets",p:3},
+{s:45,f:"🎙️ Build AI voice receptionist (inbound calls)",p:3},
+{s:46,f:"🎙️ Connect receptionist to CRM for auto-qualification",p:3},
+{s:47,f:"🎙️ Build full voice loop: call → log → email → follow-up → notify",p:3},
+{s:48,f:"Explore Voiceflow/Botpress — build FAQ chatbot",p:3},
+{s:49,f:"📋 Weekly Review #7",p:3},
+{s:50,f:"Build client support chatbot (post-delivery questions)",p:3},
+{s:51,f:"Price AI service packages (Basic / Pro / Premium)",p:3},
+{s:52,f:"System integration — connect full pipeline end-to-end (Part 1)",p:3},
+{s:53,f:"System integration — test + fix every breakpoint (Part 2)",p:3},
+{s:54,f:"Train VA on all SOPs",p:3},
+{s:55,f:"Experiment: multi-agent workflows",p:3},
+{s:56,f:"📋 Weekly Review #8 (Final)",p:3},
+{s:57,f:"Experiment: automated proposals from lead data",p:3},
+{s:58,f:"Experiment: self-service client onboarding flow",p:3},
+{s:59,f:"Final Autonomous Agency Blueprint update — what's 🟢🟡🔴",p:3},
+{s:60,f:"🏆 PROJECT COMPLETE — Full review + next 90-day plan",p:3}
+];
+const PM=[
+{id:0,color:"#a78bfa",label:"Phase 0",title:"Orientation",range:[1,3]},
+{id:1,color:"#f87171",label:"Phase 1",title:"Build Faster",range:[4,18]},
+{id:2,color:"#fbbf24",label:"Phase 2",title:"Lead Gen + Voice AI",range:[19,40]},
+{id:3,color:"#34d399",label:"Phase 3",title:"Autonomy",range:[41,60]}
+];
+const PD=[{n:"01",l:"Leads"},{n:"02",l:"Enrich"},{n:"03",l:"Email"},{n:"04",l:"Cold Call"},{n:"05",l:"Follow-up"},{n:"06",l:"Demo"},{n:"07",l:"Proposal"},{n:"08",l:"Build"},{n:"09",l:"Deliver"},{n:"10",l:"Recept."},{n:"11",l:"Support"},{n:"12",l:"Upsell"}];
+const PC={r:{bg:"#7f1d1d",t:"#fca5a5",d:"#f87171"},y:{bg:"#713f12",t:"#fde68a",d:"#fbbf24"},g:{bg:"#14532d",t:"#86efac",d:"#4ade80"}};
+const SC={todo:{bg:"#27272a30",t:"#71717a",l:"To Do"},active:{bg:"#818cf825",t:"#a5b4fc",l:"← Now"},done:{bg:"#4ade8020",t:"#4ade80",l:"Done"},skip:{bg:"#a1a1aa15",t:"#52525b",l:"Skip"}};
+const CY={r:"y",y:"g",g:"r"};
+const WHYS=["These first steps give you the lay of the land so every hour after is spent on the RIGHT thing. 10% of the project that saves 50% of wasted effort.","Website building is your #1 bottleneck. At $3K-7K per site, going from 3 to 10 sites/month is a $20K-50K/month swing. If you can't deliver fast, nothing else matters.","Right now YOU are the bottleneck. You can only call ~30-50 people/day. AI can call hundreds. This is where you go from 'solo operator hustling' to 'system that generates opportunities while you sleep.'","The ultimate goal isn't to be busy — it's to build a machine that runs without you. Everything you learn becomes a service you can sell at premium prices."];
+const WINS=["You know exactly which tools you're using and why. Zero decision fatigue.","Build a complete client-ready website in under 2 hours instead of 8-15 hours.","100+ qualified leads/week. AI cold calls and emails 24/7. You only close warm leads.","Full pipeline running with <50% manual effort. First AI service sold."];
+
+// ===== STATE =====
+const DEFAULT_PIPES=PD.map((_,i)=>i===5?"y":"r");
+let S={st:{},pi:[...DEFAULT_PIPES]};
+let openDD=null;
+
+function load(){try{const d=JSON.parse(localStorage.getItem("ultra"));if(d&&d.st){S=d;if(!S.pi)S.pi=[...DEFAULT_PIPES];}}catch{}}
+function save(){localStorage.setItem("ultra",JSON.stringify(S));document.getElementById("saveStatus").textContent="✓ Saved";}
+function getSt(n){return S.st[n]||"todo";}
+function setSt(n,v){S.st[n]=v;openDD=null;save();render();}
+function togglePipe(i){S.pi[i]=CY[S.pi[i]];save();render();}
+
+// ===== SETTINGS =====
+function openSettings(){document.getElementById("settingsOverlay").classList.add("on");document.getElementById("exportCode").textContent=btoa(JSON.stringify(S));}
+function closeSettings(){document.getElementById("settingsOverlay").classList.remove("on");}
+function copyExport(){navigator.clipboard.writeText(document.getElementById("exportCode").textContent);document.getElementById("copyMsg").textContent="✓ Copied to clipboard!";setTimeout(()=>document.getElementById("copyMsg").textContent="",2000);}
+function importData(){
+  const v=document.getElementById("importArea").value.trim();
+  if(!v){alert("Paste the exported code first");return;}
+  try{const d=JSON.parse(atob(v));if(d.st){S=d;save();render();closeSettings();alert("Data imported!");}else throw 0;}
+  catch{alert("Invalid code. Make sure you copied the entire string.");}
+}
+function exportFile(){
+  const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);
+  a.download=`ultra-ai-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();
+}
+function importFile(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=function(ev){
+    try{const d=JSON.parse(ev.target.result);if(d.st){S=d;save();render();closeSettings();alert("Backup restored!");}else throw 0;}
+    catch{alert("Invalid file format");}
+  };r.readAsText(f);e.target.value="";
+}
+function resetAll(){
+  if(!confirm("Reset ALL progress? This cannot be undone."))return;
+  if(!confirm("Really sure? Everything goes back to zero."))return;
+  S={st:{},pi:[...DEFAULT_PIPES]};save();render();closeSettings();
+}
+
+// ===== CALC =====
+function calc(){
+  let done=0,active=0,skip=0;
+  STEPS.forEach(s=>{const st=getSt(s.s);if(st==="done")done++;if(st==="active")active++;if(st==="skip")skip++;});
+  const remaining=60-done-skip,pct=Math.round(done/60*100);
+  const cur=STEPS.find(s=>getSt(s.s)==="active")||STEPS.find(s=>getSt(s.s)==="todo")||STEPS[59];
+  const pG=S.pi.filter(p=>p==="g").length,pY=S.pi.filter(p=>p==="y").length;
+  const auto=Math.round((pG+pY*0.5)/12*100);
+  const sops=STEPS.filter(s=>s.f.toLowerCase().includes("sop")&&getSt(s.s)==="done").length;
+  const ps=PM.map(m=>{const ss=STEPS.filter(s=>s.p===m.id),sd=ss.filter(s=>getSt(s.s)==="done"||getSt(s.s)==="skip").length;return{...m,total:ss.length,done:sd,pct:Math.round(sd/ss.length*100)};});
+  return{done,active,skip,remaining,pct,cur,auto,sops,ps};
+}
+function pad(n){return String(n).padStart(2,"0");}
+
+// ===== COMPONENTS =====
+function badge(sn,isCur){
+  const st=getSt(sn),sc=SC[st],label=st==="active"&&isCur?"← Now":sc.l;
+  return`<div class="badge-wrap"><button class="badge" style="background:${sc.bg};color:${sc.t}" onclick="event.stopPropagation();toggleDD(${sn})">${label}</button>${openDD===sn?`<div class="dd" onclick="event.stopPropagation()"><button class="dd-item" style="color:#71717a" onclick="setSt(${sn},'todo')">⬜ Not Started</button><button class="dd-item" style="color:#a5b4fc" onclick="setSt(${sn},'active')">🔄 In Progress</button><button class="dd-item" style="color:#4ade80" onclick="setSt(${sn},'done')">✅ Done</button><button class="dd-item" style="color:#52525b" onclick="setSt(${sn},'skip')">⏭️ Skipped</button></div>`:""}</div>`;
+}
+function pipeH(){
+  const d=calc(),ac=d.auto<30?"#f87171":d.auto<70?"#fbbf24":"#4ade80";
+  return`<div><div class="sec">Automation Pipeline <span></span><span style="flex:none;font-weight:600;color:${ac};letter-spacing:0">${d.auto}% automated</span></div><div class="pipe-row">${PD.map((_,i)=>{const p=PD[i],c=PC[S.pi[i]];return`<div class="pipe" style="background:${c.bg};color:${c.t}" onclick="togglePipe(${i})"><div class="pipe-n">${p.n}</div><div class="pipe-l">${p.l}</div><div class="pipe-d" style="background:${c.d}"></div></div>`;}).join("")}</div><div class="pipe-hint">Click any step: 🔴 manual → 🟡 partial → 🟢 automated</div></div>`;
+}
+
+// ===== VIEWS =====
+function renderDash(){
+  const d=calc(),c=d.cur,pm=PM[c.p],rd=376.99,ro=rd-(rd*d.pct/100),ac=d.auto<30?"#f87171":d.auto<70?"#fbbf24":"#4ade80";
+  document.getElementById("dashboard").innerHTML=`
+<div class="hero"><div class="today"><div class="today-sup">Current Step</div><div class="today-step">Step ${c.s}</div><div class="today-focus">${c.f}</div><div class="today-phase">${pm.label} · ${pm.title}</div></div>
+<div class="ring-card"><div class="ring-wrap"><svg viewBox="0 0 140 140"><defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs><circle cx="70" cy="70" r="60" fill="none" stroke="#27272a" stroke-width="10"/><circle cx="70" cy="70" r="60" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${rd}" stroke-dashoffset="${ro}" style="transition:stroke-dashoffset 0.8s ease"/></svg><div class="ring-center"><span class="ring-pct">${d.pct}%</span><span class="ring-sub">Complete</span></div></div><div class="ring-detail">${d.done} of 60 steps done</div></div></div>
+<div class="stats"><div class="stat"><div class="stat-v" style="color:#22d3ee">${d.done}</div><div class="stat-l">Steps Completed</div></div><div class="stat"><div class="stat-v" style="color:#a78bfa">${d.remaining}</div><div class="stat-l">Steps Remaining</div></div><div class="stat"><div class="stat-v" style="color:${ac}">${d.auto}%</div><div class="stat-l">Autonomy Score</div></div><div class="stat"><div class="stat-v" style="color:#34d399">${d.sops}</div><div class="stat-l">SOPs Written</div></div></div>
+<div class="phases">${d.ps.map(p=>{const n=c.p===p.id;return`<div class="ph${n?" now":""}" style="border-top:3px solid ${p.color}">${n?'<div class="ph-now">← NOW</div>':""}<div class="ph-label" style="color:${p.color}">${p.label}</div><div class="ph-title">${p.title}</div><div class="ph-bar"><div class="ph-fill" style="width:${p.pct}%;background:${p.color}"></div></div><div class="ph-count">${p.done}/${p.total}${p.pct===100?" ✓":""}</div></div>`;}).join("")}</div>
+<div class="sec">Quick Access <span></span></div>
+<div class="nav-grid"><div class="nav-card" onclick="go('zoom')"><span class="nav-icon">🔭</span><div class="nav-name">Zoom Out</div><div class="nav-desc">Why you're learning this</div></div><div class="nav-card"><span class="nav-icon">📋</span><div class="nav-name">Weekly Reviews</div><div class="nav-desc">Reflect & recalibrate</div></div><div class="nav-card"><span class="nav-icon">📄</span><div class="nav-name">SOPs</div><div class="nav-desc">Your playbooks</div></div><div class="nav-card"><span class="nav-icon">💬</span><div class="nav-name">Prompt Templates</div><div class="nav-desc">Best prompts saved</div></div><div class="nav-card"><span class="nav-icon">🔑</span><div class="nav-name">Tool Logins</div><div class="nav-desc">Quick reference</div></div><div class="nav-card"><span class="nav-icon">🤖</span><div class="nav-name">Agency Blueprint</div><div class="nav-desc">13-step pipeline</div></div><div class="nav-card"><span class="nav-icon">🔮</span><div class="nav-name">Brief Claude</div><div class="nav-desc">AI continuity page</div></div><div class="nav-card" onclick="go('tracker')"><span class="nav-icon">🧠</span><div class="nav-name">Full Tracker</div><div class="nav-desc">All 60 steps</div></div></div>
+${pipeH()}`;
+}
+
+function renderZoom(){
+  const d=calc(),c=d.cur;
+  let road="";PM.forEach(m=>{const ps=STEPS.filter(s=>s.p===m.id),pd=ps.filter(s=>getSt(s.s)==="done").length,n=c.p===m.id;road+=`<div class="rp-phase"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;position:relative"><div class="rp-dot" style="background:${m.color}">${m.id}</div><span class="rp-tag" style="background:${m.color}20;color:${m.color}">${m.label}</span><span class="rp-title">${m.title}</span>${n?'<span style="font-size:10px;font-weight:700;background:#4f46e530;color:#a5b4fc;padding:2px 8px;border-radius:4px">CURRENT</span>':""}<span style="font-size:12px;color:#52525b;margin-left:auto">${pd}/${ps.length}</span></div><div class="rp-why">${WHYS[m.id]}</div><div>${ps.map(s=>{const st=getSt(s.s),ic=s.s===c.s;return`<div class="step-row${ic?" active":""}"><div class="step-num">${pad(s.s)}</div><div style="font-size:14px;font-weight:500;color:${st==="done"?"#52525b":"#fafafa"};line-height:1.3;text-decoration:${st==="done"?"line-through":"none"};opacity:${st==="skip"?0.4:1}">${s.f}</div>${badge(s.s,ic)}</div>`;}).join("")}</div><div class="rp-success">🎯 <strong>${WINS[m.id]}</strong></div></div>`;});
+  document.getElementById("zoom").innerHTML=`<div class="zo-mission"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#818cf8;margin-bottom:8px">The Mission</div><div style="font-size:19px;font-weight:600;color:#e0e7ff;line-height:1.5;margin-bottom:10px">Build a fully autonomous AI-powered web agency that finds leads, reaches out, closes, builds websites, and handles support — without you in the loop.</div><div style="font-size:14px;color:#8B9FD8">Target: 100+ websites/year × $2,850–$7,000 = <span style="color:#4ade80;font-weight:600">$285K–$700K+/year</span></div></div><div class="zo-flow"><span class="zo-chip">Deliver faster</span><span class="zo-arrow">→</span><span class="zo-chip">Find more leads</span><span class="zo-arrow">→</span><span class="zo-chip">Reach them at scale</span><span class="zo-arrow">→</span><span class="zo-chip">Automate everything</span><div class="zo-note">Each phase unlocks the next. You can't scale outreach if you can't deliver.</div></div><div class="sec">Full Roadmap — 60 Steps <span></span></div>${road}<div class="remember"><div style="font-size:14px;color:#47CD89;font-weight:600;margin-bottom:6px">💡 Remember</div><div style="font-size:13px;color:#a1a1aa;line-height:1.7">You're not learning AI for the sake of learning AI. Every step connects to one thing: making FortX Web a machine that generates revenue without you being the machine.</div></div><div style="margin-top:24px">${pipeH()}</div>`;
+}
+
+function renderTracker(){
+  const d=calc(),c=d.cur;
+  document.getElementById("tracker").innerHTML=`<div class="sec">All 60 Steps <span></span><span style="flex:none;color:#a1a1aa;font-weight:500;letter-spacing:0">${d.done} done · ${d.active} active · ${d.remaining} remaining</span></div><div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">${d.ps.map(p=>`<span style="font-size:11px;font-weight:600;padding:4px 12px;border-radius:6px;background:${p.color}15;color:${p.color};border:1px solid ${p.color}25">${p.label}: ${p.done}/${p.total}</span>`).join("")}</div><div style="border-radius:12px;border:1px solid #27272a;overflow:hidden"><div class="trk-head"><div>Step</div><div>Phase</div><div>Focus</div><div style="text-align:right">Status</div></div>${STEPS.map(s=>{const st=getSt(s.s),m=PM[s.p],ic=s.s===c.s;return`<div class="trk-row${ic?" cur":""}"><div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:${ic?"#a5b4fc":"#52525b"}">${pad(s.s)}</div><div style="font-size:10px;font-weight:700;color:${m.color}">${m.label}</div><div style="font-size:13px;font-weight:500;color:${st==="done"?"#52525b":"#fafafa"};text-decoration:${st==="done"?"line-through":"none"};opacity:${st==="skip"?0.4:1}">${s.f}</div><div style="text-align:right">${badge(s.s,ic)}</div></div>`;}).join("")}</div><div style="margin-top:24px">${pipeH()}</div>`;
+}
+
+// ===== NAV =====
+function go(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));
+  document.getElementById(id).classList.add("on");
+  document.querySelector(`.tab[data-view="${id}"]`).classList.add("on");
+  render();window.scrollTo(0,0);
+}
+function toggleDD(n){openDD=openDD===n?null:n;render();}
+document.addEventListener("click",e=>{if(openDD!==null&&!e.target.closest(".badge-wrap")){openDD=null;render();}});
+
+function render(){renderDash();renderZoom();renderTracker();}
+
+// ===== INIT =====
+load();render();
+</script>
+</body>
+</html>
